@@ -3,8 +3,8 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl lg:text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p class="text-sm lg:text-base text-gray-500 mt-1">Overview of your notification system</p>
+        <h1 class="text-2xl lg:text-3xl font-bold text-gray-900">{{ $t('dashboard.title') }}</h1>
+        <p class="text-sm lg:text-base text-gray-500 mt-1">{{ $t('dashboard.subtitle') }}</p>
       </div>
       <button 
         @click="refreshData" 

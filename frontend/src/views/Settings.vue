@@ -2,8 +2,8 @@
   <div class="max-w-4xl mx-auto space-y-8">
     <!-- Header -->
     <div>
-      <h1 class="text-3xl font-bold text-gray-900">Settings</h1>
-      <p class="text-gray-500 mt-1">Manage your account and system users</p>
+      <h1 class="text-3xl font-bold text-gray-900">{{ $t('settings.title') }}</h1>
+      <p class="text-gray-500 mt-1">{{ $t('settings.subtitle') }}</p>
     </div>
 
     <!-- Tabs -->

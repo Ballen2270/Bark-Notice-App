@@ -2,8 +2,8 @@
   <div class="max-w-4xl mx-auto space-y-8">
     <!-- Header -->
     <div>
-      <h1 class="text-3xl font-bold text-gray-900">Send Notice</h1>
-      <p class="text-gray-500 mt-1">Push notifications to your devices</p>
+      <h1 class="text-3xl font-bold text-gray-900">{{ $t('notices.title') }}</h1>
+      <p class="text-gray-500 mt-1">{{ $t('notices.subtitle') }}</p>
     </div>
 
     <!-- Alert Component -->

@@ -3,8 +3,8 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900">Devices</h1>
-        <p class="text-gray-500 mt-1">Manage your registered devices</p>
+        <h1 class="text-3xl font-bold text-gray-900">{{ $t('devices.title') }}</h1>
+        <p class="text-gray-500 mt-1">{{ $t('devices.subtitle') }}</p>
       </div>
       <div class="flex items-center gap-3">
         <button 

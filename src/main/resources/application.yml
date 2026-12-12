@@ -25,4 +25,9 @@ jwt:
   secret: barkSecretKey
   expiration: 86400 # 1天
 
+# 通知接口安全配置
+notice:
+  # 是否信任反向代理头（X-Forwarded-For / X-Real-IP），仅当部署在可信 Nginx 等反代后开启
+  trust-proxy-headers: ${NOTICE_TRUST_PROXY_HEADERS:false}
+
 #debug: true

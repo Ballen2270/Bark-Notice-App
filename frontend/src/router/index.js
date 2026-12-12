@@ -41,6 +41,11 @@ const router = createRouter({
                     component: () => import('../views/Logs.vue')
                 },
                 {
+                    path: 'api-access',
+                    name: 'api-access',
+                    component: () => import('../views/ApiAccess.vue')
+                },
+                {
                     path: 'settings',
                     name: 'settings',
                     component: () => import('../views/Settings.vue')

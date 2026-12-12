@@ -41,9 +41,10 @@
 | 能力 | 说明 |
 | --- | --- |
 | 明文 webhook 入站 | 外部系统直接发送明文请求，服务端负责加密转发到 Bark-Server |
+| API 访问控制 | 支持按账号隔离的 Bearer API Key（可设有效期或永不过期）及全局精确 IP / CIDR 网段白名单 |
 | 多设备管理 | 支持设备配置、启用和停用 |
 | 通知日志 | 记录通知请求和推送结果，便于排查问题 |
-| 前端管理页 | 提供 Vue 管理页面 |
+| 前端管理页 | 提供 Vue 管理页面，支持中英文双语切换 |
 | Jellyfin 接入 | 内置 Jellyfin webhook 模板和专用接口 |
 | 状态接口 | 提供 homepage custom API 兼容的状态接口 |
 | Docker 部署 | 前端和后端可在同一个 Docker 容器中运行 |
@@ -112,6 +113,7 @@ services:
       REDIS_URL: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: redis
+      NOTICE_TRUST_PROXY_HEADERS: "false" # 如部署在可信 Nginx 反代后可设为 true
       TZ: Asia/Shanghai
 ```
 
