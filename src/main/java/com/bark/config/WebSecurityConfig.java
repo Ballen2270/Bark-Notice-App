@@ -65,6 +65,7 @@ public class WebSecurityConfig {
                 .requestMatchers("/auth/login",
                         "/auth/captcha/**",
                         "/auth/checkInit", "/auth/initRegister",
+                        "/ping", "/register",
                         "/actuator/**",
                         "/push/**", "/status/endpoint").permitAll()
                 // 所有其他请求需要认证（/notice/** 由 JWT / IP白名单 / API Key 鉴权）
