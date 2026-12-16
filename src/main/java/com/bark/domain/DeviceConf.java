@@ -1,7 +1,5 @@
 package com.bark.domain;
 
-import com.bark.dto.DeviceConfDTO;
-
 import java.io.Serializable;
 
 public class DeviceConf implements Serializable {
@@ -116,32 +114,5 @@ public class DeviceConf implements Serializable {
         sb.append("]");
         return sb.toString();
     }
-
-    public DeviceConfDTO toDTO() {
-        DeviceConfDTO dto = new DeviceConfDTO();
-        dto.setName(this.name);
-        dto.setAlgorithm(this.algorithm);
-        dto.setModel(this.model);
-        dto.setPadding(this.padding);
-        dto.setStatus(this.status);
-        dto.setDeviceToken(mask(this.deviceToken));
-        dto.setDeviceKey(mask(this.deviceKey));
-        dto.setIv(mask(this.iv));
-        dto.setEncodeKey(mask(this.encodeKey));
-        return dto;
-    }
-
-private String mask(String value) {
-    if (value == null || value.isEmpty()) {
-        return value;
-    }
-    int length = value.length();
-    int maskLength = Math.max(length - 4, 0);
-    StringBuilder maskedValue = new StringBuilder(value.substring(0, 4)); // 保留前四位
-    for (int i = 0; i < maskLength; i++) {
-        maskedValue.append("*");
-    }
-    return maskedValue.toString();
-}
 
 }

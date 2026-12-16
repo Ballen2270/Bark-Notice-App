@@ -107,7 +107,7 @@
                 </div>
               </td>
               <td class="px-6 py-4">
-                <code class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-600 font-mono">{{ device.deviceToken }}</code>
+                <code class="px-2 py-1 bg-gray-100 rounded text-xs text-gray-600 font-mono">{{ maskValue(device.deviceToken) }}</code>
               </td>
               <td class="px-6 py-4">
                 <span 
@@ -185,11 +185,56 @@
               <input v-model="form.model" placeholder="CBC" type="text" class="w-full px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
             </div>
           </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Padding</label>
+            <input v-model="form.padding" placeholder="PKCS7Padding" type="text" class="w-full px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Encode Key (AES Key)</label>
+              <input v-model="form.encodeKey" :placeholder="'Leave empty to auto-generate (32 chars)'" type="text" class="w-full px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all font-mono text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">IV</label>
+              <input v-model="form.iv" :placeholder="'Leave empty to auto-generate (16 chars)'" type="text" class="w-full px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all font-mono text-sm">
+            </div>
+          </div>
+          <p class="text-xs text-gray-500">Encode Key / IV 留空时会自动生成，保存后可在弹窗中复制并填入 Bark App 的加密设置。</p>
         </div>
 
         <div class="p-6 bg-gray-50 flex justify-end gap-3">
           <button @click="showModal = false" class="px-4 py-2 text-gray-600 font-medium hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>
           <button @click="handleSubmit" class="px-4 py-2 bg-black text-white font-medium rounded-xl hover:bg-gray-800 transition-colors shadow-lg shadow-black/10">Save Device</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Result Modal -->
+    <div v-if="savedDevice" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/20 backdrop-blur-sm" @click="savedDevice = null"></div>
+      <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg relative z-10 overflow-hidden">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-lg font-bold text-gray-900">Device Saved</h3>
+          <button @click="savedDevice = null" class="text-gray-400 hover:text-gray-600">
+            <XMarkIcon class="w-6 h-6" />
+          </button>
+        </div>
+        <div class="p-6 space-y-4">
+          <p class="text-sm text-gray-500">
+            请在 Bark App 的加密设置中填写以下信息（算法 {{ savedDevice.algorithm || 'AES' }} / {{ savedDevice.model || 'CBC' }} / {{ savedDevice.padding || 'PKCS7Padding' }}）：
+          </p>
+          <div v-for="field in secretFields" :key="field.key">
+            <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
+            <div class="flex gap-2">
+              <input :value="savedDevice[field.key]" readonly type="text" class="flex-1 px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 outline-none font-mono text-sm">
+              <button @click="copyValue(field.key, savedDevice[field.key])" class="px-3 py-2 text-sm font-medium rounded-xl bg-gray-100 hover:bg-gray-200 transition-colors whitespace-nowrap">
+                {{ copiedField === field.key ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="p-6 bg-gray-50 flex justify-end">
+          <button @click="savedDevice = null" class="px-4 py-2 bg-black text-white font-medium rounded-xl hover:bg-gray-800 transition-colors">Close</button>
         </div>
       </div>
     </div>
@@ -218,6 +263,14 @@ const searchQuery = ref('')
 const statusFilter = ref('')
 const showModal = ref(false)
 const isEdit = ref(false)
+const savedDevice = ref(null)
+const copiedField = ref('')
+
+const secretFields = [
+  { key: 'deviceKey', label: 'Device Key' },
+  { key: 'encodeKey', label: 'Encode Key (AES Key)' },
+  { key: 'iv', label: 'IV' }
+]
 
 const form = reactive({
   deviceToken: '',
@@ -274,18 +327,46 @@ const handleAdd = () => {
 
 const handleEdit = (device) => {
   isEdit.value = true
-  Object.assign(form, device)
+  Object.assign(form, {
+    deviceToken: device.deviceToken || '',
+    name: device.name || '',
+    deviceKey: device.deviceKey || '',
+    algorithm: device.algorithm || 'AES',
+    model: device.model || 'CBC',
+    padding: device.padding || 'PKCS7Padding',
+    encodeKey: device.encodeKey || '',
+    iv: device.iv || ''
+  })
   showModal.value = true
 }
 
 const handleSubmit = async () => {
   try {
-    await saveDevice(form)
+    const res = await saveDevice(form)
     showModal.value = false
+    savedDevice.value = res.data || null
     refreshData()
   } catch (e) {
     console.error(e)
     alert('Failed to save device')
+  }
+}
+
+const maskValue = (value) => {
+  if (!value) return ''
+  return value.length <= 4 ? value : value.slice(0, 4) + '*'.repeat(value.length - 4)
+}
+
+const copyValue = async (key, value) => {
+  if (!value) return
+  try {
+    await navigator.clipboard.writeText(value)
+    copiedField.value = key
+    setTimeout(() => {
+      if (copiedField.value === key) copiedField.value = ''
+    }, 1500)
+  } catch (e) {
+    console.error(e)
   }
 }
 
