@@ -20,9 +20,23 @@ jobs:
         uses: docker/setup-qemu-action@v3
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      - name: Generate image tag
+        id: meta
+        run: |
+          IMAGE_TAG="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          echo "tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Docker Image"
+            echo "| Tag | Value |"
+            echo "| --- | --- |"
+            echo "| version | \`$IMAGE_TAG\` |"
+            echo "| commit | \`$GITHUB_SHA\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: ballen2270/bark-notice-app:latest
+          tags: |
+            ballen2270/bark-notice-app:latest
+            ballen2270/bark-notice-app:${{ steps.meta.outputs.tag }}
